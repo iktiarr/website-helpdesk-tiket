@@ -3,16 +3,16 @@
 <html lang="id" data-mode="terang">
 <head>
 <script src="tema.js"></script>
-<script>(function(){var m=(window.TEMA&&TEMA.mode)||'terang';if(m==='auto')m=matchMedia('(prefers-color-scheme: dark)').matches?'gelap':'terang';document.documentElement.setAttribute('data-mode',m);})();</script>
+<script>(function(){var m=(window.TEMA&&TEMA.mode)||'terang';if(m==='auto')m=matchMedia('(prefers-color-scheme: dark)').matches?'gelap':'terang';try{var s=localStorage.getItem('hd_tiket.mode');if(s)m=s;}catch(e){}document.documentElement.setAttribute('data-mode',m);})();</script>
 <link rel="stylesheet" href="tema.css">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#15191e">
+<meta name="theme-color" content="#09090b">
 <title>Helpdesk Tiket IT</title>
 <link rel="icon" href="ikon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link id="fontTema" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap">
+<link id="fontTema" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-bagian="latar">
@@ -43,30 +43,181 @@
   <symbol id="i-hapus" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
   <symbol id="i-peringatan" viewBox="0 0 24 24"><path d="M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h0"/></symbol>
   <symbol id="i-kosong" viewBox="0 0 24 24"><path d="M4 7l2-3h12l2 3M4 7v12a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7M4 7h16M9 11h6"/></symbol>
+  <symbol id="i-bulan" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-matahari" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
 </svg>
 
 <a class="lewati" href="#utama">Lewati ke konten</a>
 
-<!-- ================= GERBANG PIN ================= -->
+<!-- ================= GERBANG LOGIN ================= -->
 <div id="gerbang" class="gerbang" hidden>
-  <div class="gerbang-kartu" data-bagian="panel">
-    <div class="merek merek-besar"><span class="logo" data-bagian="utama" aria-hidden="true"><svg><use href="#i-tiket"/></svg></span><div><b data-tema-nama data-bagian="teks">IT Support</b><small>Helpdesk Tiket IT</small></div></div>
-    <h1 data-bagian="teks">Masuk ke helpdesk</h1>
-    <p class="redup">Pilih peran lalu ketik PIN. Data tersimpan di perangkat ini saja.</p>
-    <div class="peran-pilih" role="radiogroup" aria-label="Peran">
-      <label><input type="radio" name="peran" value="admin" checked><span><b>Admin</b><small>Atur semua tiket</small></span></label>
-      <label><input type="radio" name="peran" value="teknisi"><span><b>Teknisi</b><small>Kerjakan tiket</small></span></label>
+  <div class="gerbang-wadah">
+    <div class="gerbang-kartu" data-bagian="panel">
+      <div class="gerbang-header">
+        <div class="gerbang-badge-icon" aria-hidden="true"><svg><use href="#i-tiket"/></svg></div>
+        <h1 class="gerbang-judul">Helpdesk Tiket IT</h1>
+        <p class="gerbang-sub">Silakan pilih peran untuk masuk ke portal sistem.</p>
+      </div>
+
+      <!-- Segmented Tab: Admin vs Teknisi -->
+      <div class="tab-peran" role="tablist" aria-label="Pilih Peran">
+        <button type="button" class="tab-peran-item aktif" data-tab-role="admin" role="tab" aria-selected="true">
+          <svg><use href="#i-kunci"/></svg>
+          <span>Admin</span>
+        </button>
+        <button type="button" class="tab-peran-item" data-tab-role="teknisi" role="tab" aria-selected="false">
+          <svg><use href="#i-orang"/></svg>
+          <span>Teknisi</span>
+        </button>
+      </div>
+
+      <!-- Form Login Standar -->
+      <form id="formPin" class="form-login-standar" autocomplete="off">
+        <input type="hidden" name="peran" id="inputPeranTerpilih" value="admin">
+
+        <!-- Custom Dropdown Teknisi (Bukan Native) -->
+        <div class="bidang-login" id="bidangSiapa" hidden>
+          <label class="label-login">Pilih Teknisi</label>
+          <div class="kustom-dropdown" id="ddTeknisi">
+            <input type="hidden" id="pilihTeknisi" value="">
+            <button type="button" class="dd-pemicu" aria-haspopup="listbox" aria-expanded="false">
+              <span class="dd-teks">Pilih Teknisi...</span>
+              <svg class="dd-panah" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="dd-menu" role="listbox"></div>
+          </div>
+        </div>
+
+        <div class="bidang-login">
+          <label for="inputPin" class="label-login">PIN</label>
+          <input id="inputPin" class="input-modern input-pin-penuh" type="password" inputmode="numeric" maxlength="6" placeholder="••••" aria-describedby="pinPesan" required>
+        </div>
+
+        <p id="pinPesan" class="pin-pesan" role="alert"></p>
+
+        <!-- Tombol Masuk Posisinya di Bawah Input Saja -->
+        <button class="tombol utama tombol-masuk-penuh" data-bagian="utama" type="submit">
+          <span>Masuk</span>
+          <svg><use href="#i-kanan"/></svg>
+        </button>
+
+        <!-- Penulisan PIN Cukup 1 Saja Biar Rapi -->
+        <p class="login-petunjuk-tunggal">
+          PIN bawaan: Admin <b>1234</b> &bull; Teknisi <b>1111</b>
+        </p>
+      </form>
+
+      <div class="garis-atau"><span>atau</span></div>
+
+      <button class="tombol garis lebar tombol-lapor-tamu" id="lapor-tamu" type="button">
+        <svg><use href="#i-plus"/></svg>
+        <span>Lapor Masalah Tanpa Masuk</span>
+      </button>
     </div>
-    <label class="bidang" id="bidangSiapa" hidden><span>Nama teknisi</span><select id="pilihTeknisi"></select></label>
-    <form id="formPin" class="pin-form" autocomplete="off">
-      <label for="inputPin" class="sr">PIN</label>
-      <input id="inputPin" class="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" aria-describedby="pinPesan">
-      <button class="tombol utama" data-bagian="utama" type="submit">Masuk</button>
+  </div>
+
+  <!-- Footer Fixed Full di Bagian Bawah Layar -->
+  <footer class="footer-fiks-bawah">
+    <div class="footer-fiks-inner">
+      <span><strong>&copy; 2026</strong> Dikembangkan oleh <a href="https://iktiarr.github.io/ByIktiarramadani/" target="_blank" rel="noopener">Iktiar Ramadani</a></span>
+      <span class="footer-divider" aria-hidden="true">|</span>
+      <span>Dibuat oleh <a href="https://malikisaputra.biz.id" target="_blank" rel="noopener">@malikisaputra</a></span>
+    </div>
+  </footer>
+</div>
+
+<!-- ================= MODAL POP-UP LAPOR TAMU (DESAIN CLEAN & CUSTOM DROPDOWN) ================= -->
+<div id="modalLaporTamu" class="modal-tamu-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="judulModalTamu">
+  <div class="modal-tamu-kartu">
+    <div class="modal-tamu-kepala">
+      <div class="modal-tamu-judul-wrap">
+        <div class="modal-tamu-ikon" aria-hidden="true"><svg><use href="#i-plus"/></svg></div>
+        <div>
+          <h2 id="judulModalTamu" class="modal-tamu-judul">Lapor Kendala IT</h2>
+          <p class="modal-tamu-sub">Sampaikan laporan kendala tanpa perlu membuat akun.</p>
+        </div>
+      </div>
+      <button type="button" class="modal-tamu-tutup" id="btnTutupModalTamu" aria-label="Tutup form">&times;</button>
+    </div>
+
+    <form id="formLaporTamu" class="modal-tamu-form" autocomplete="off">
+      <div class="modal-grid-2">
+        <div class="modal-kol">
+          <label for="tamuNama" class="modal-label">Nama Pelapor <span class="tanda-wajib">*</span></label>
+          <input type="text" id="tamuNama" class="input-modern" placeholder="Nama lengkap Anda..." required>
+        </div>
+        <div class="modal-kol">
+          <label for="tamuHp" class="modal-label">Nomor WhatsApp <span class="tanda-wajib">*</span></label>
+          <input type="tel" id="tamuHp" class="input-modern" placeholder="08xxxxxxxxxx" required>
+        </div>
+      </div>
+
+      <div class="modal-grid-2">
+        <div class="modal-kol">
+          <label class="modal-label">Divisi / Bagian <span class="tanda-wajib">*</span></label>
+          <div class="kustom-dropdown" id="ddDivisi">
+            <input type="hidden" id="tamuDivisi" value="">
+            <button type="button" class="dd-pemicu" aria-haspopup="listbox" aria-expanded="false">
+              <span class="dd-teks">Pilih Divisi...</span>
+              <svg class="dd-panah" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="dd-menu" role="listbox"></div>
+          </div>
+        </div>
+        <div class="modal-kol">
+          <label class="modal-label">Kategori Masalah <span class="tanda-wajib">*</span></label>
+          <div class="kustom-dropdown" id="ddKategori">
+            <input type="hidden" id="tamuKategori" value="">
+            <button type="button" class="dd-pemicu" aria-haspopup="listbox" aria-expanded="false">
+              <span class="dd-teks">Pilih Kategori...</span>
+              <svg class="dd-panah" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="dd-menu" role="listbox"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-kol">
+        <label class="modal-label">Tingkat Urgensi</label>
+        <div class="prioritas-segmen" role="radiogroup" aria-label="Tingkat Urgensi">
+          <label class="p-seg-item">
+            <input type="radio" name="tamuPrioritas" value="rendah">
+            <span class="p-seg-btn">Rendah</span>
+          </label>
+          <label class="p-seg-item">
+            <input type="radio" name="tamuPrioritas" value="sedang" checked>
+            <span class="p-seg-btn">Sedang</span>
+          </label>
+          <label class="p-seg-item">
+            <input type="radio" name="tamuPrioritas" value="tinggi">
+            <span class="p-seg-btn">Tinggi</span>
+          </label>
+          <label class="p-seg-item">
+            <input type="radio" name="tamuPrioritas" value="kritis">
+            <span class="p-seg-btn">Kritis</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-kol">
+        <label for="tamuJudul" class="modal-label">Judul Kendala <span class="tanda-wajib">*</span></label>
+        <input type="text" id="tamuJudul" class="input-modern" placeholder="Ringkasan kendala, misal: Printer lantai 2 macet..." required>
+      </div>
+
+      <div class="modal-kol">
+        <label for="tamuDeskripsi" class="modal-label">Deskripsi Kendala <span class="tanda-wajib">*</span></label>
+        <textarea id="tamuDeskripsi" class="textarea-modern" rows="3" placeholder="Tuliskan detail kendala yang dialami secara singkat dan jelas..." required></textarea>
+      </div>
+
+      <div class="modal-tamu-footer">
+        <button type="button" class="tombol garis modal-btn-batal" id="btnBatalModalTamu">Batal</button>
+        <button type="submit" class="tombol utama modal-btn-kirim" id="btnSubmitModalTamu">
+          <svg><use href="#i-kirim"/></svg>
+          <span>Kirim Laporan Tiket</span>
+        </button>
+      </div>
     </form>
-    <p id="pinPesan" class="pin-pesan" role="alert"></p>
-    <p class="kecil redup">PIN contoh: admin <b class="mono">1234</b>, teknisi <b class="mono">1111</b>. Ganti di menu Atur.</p>
-    <div class="garis-atau"><span>atau</span></div>
-    <button class="tombol garis lebar" id="lapor-tamu" type="button"><svg><use href="#i-plus"/></svg>Lapor masalah tanpa masuk</button>
   </div>
 </div>
 
@@ -79,27 +230,68 @@
       <button class="nav" data-hal="tiket" data-peran="admin teknisi"><svg><use href="#i-tiket"/></svg>Tiket<span class="hitung" id="hitungTerbuka"></span></button>
       <button class="nav" data-hal="buat"><svg><use href="#i-plus"/></svg>Buat tiket</button>
       <button class="nav" data-hal="laporan" data-peran="admin teknisi"><svg><use href="#i-laporan"/></svg>Laporan</button>
-      <button class="nav" data-hal="atur" data-peran="admin"><svg><use href="#i-atur"/></svg>Atur</button>
+      <button class="nav" data-hal="atur" data-peran="admin"><svg><use href="#i-atur"/></svg>Pengaturan</button>
     </nav>
     <div class="samping-bawah">
+      <!-- Tombol ke Halaman / Mode Teknisi di Atas Akun -->
+      <div class="samping-atas-siapa">
+        <button class="btn-saklar-teknisi" id="btnKeTeknisi" type="button" title="Beralih ke tampilan teknisi">
+          <svg><use href="#i-orang"/></svg>
+          <span id="labelKeTeknisi">Halaman Teknisi</span>
+        </button>
+      </div>
       <div class="siapa"><span class="ava" id="avaSaya" aria-hidden="true">A</span><div><b id="namaSaya">Admin</b><small id="peranSaya">Admin</small></div></div>
-      <button class="ikon-tombol" id="keluar" aria-label="Keluar"><svg><use href="#i-keluar"/></svg></button>
+      <div class="samping-aksi">
+        <button class="ikon-tombol tombol-tema" id="btnToggleTema" title="Ganti Mode Gelap / Terang" aria-label="Ganti Tema">
+          <svg class="ik-terang"><use href="#i-matahari"/></svg>
+          <svg class="ik-gelap"><use href="#i-bulan"/></svg>
+        </button>
+        <button class="ikon-tombol tombol-reset" id="btnResetSistem" title="Reset Data" aria-label="Reset Data">
+          <svg><use href="#i-reset"/></svg>
+        </button>
+        <button class="ikon-tombol" id="keluar" aria-label="Keluar" title="Keluar"><svg><use href="#i-keluar"/></svg></button>
+      </div>
     </div>
   </aside>
 
   <main id="utama" class="konten">
     <header class="atas" data-bagian="nav">
       <div class="merek kecil-merek"><span class="logo" aria-hidden="true"><svg><use href="#i-tiket"/></svg></span><b data-tema-nama>IT Support</b></div>
-      <button class="ikon-tombol" id="keluarHp" aria-label="Keluar"><svg><use href="#i-keluar"/></svg></button>
+      <div class="atas-aksi">
+        <button class="ikon-tombol tombol-tema" id="btnToggleTemaHp" title="Ganti Tema" aria-label="Ganti Tema">
+          <svg class="ik-terang"><use href="#i-matahari"/></svg>
+          <svg class="ik-gelap"><use href="#i-bulan"/></svg>
+        </button>
+        <button class="ikon-tombol tombol-reset" id="btnResetSistemHp" title="Reset Data" aria-label="Reset Data">
+          <svg><use href="#i-reset"/></svg>
+        </button>
+        <button class="ikon-tombol" id="keluarHp" aria-label="Keluar" title="Keluar"><svg><use href="#i-keluar"/></svg></button>
+      </div>
     </header>
 
     <!-- ===== DASBOR ===== -->
     <section class="hal" id="hal-dasbor" hidden>
       <div class="kepala">
-        <div><h1 data-bagian="teks" id="sapa">Dasbor</h1><p class="redup" id="sapaSub"></p></div>
-        <button class="tombol utama" data-bagian="utama" data-buka="buat"><svg><use href="#i-plus"/></svg>Buat tiket</button>
+        <div>
+          <h1 data-bagian="teks" id="sapa">Dasbor</h1>
+          <p class="redup" id="sapaSub"></p>
+        </div>
+        <div class="kepala-aksi">
+          <button class="tombol garis" id="btnResetDasbor"><svg><use href="#i-reset"/></svg>Reset Data</button>
+          <button class="tombol utama" data-bagian="utama" data-buka="buat"><svg><use href="#i-plus"/></svg>Buat tiket</button>
+        </div>
       </div>
       <div class="statistik" id="statistik"></div>
+      
+      <!-- Ringkasan Status Cepat -->
+      <div class="panel dasbor-ringkasan-status" data-bagian="panel">
+        <div class="blok-kepala">
+          <h2>Ringkasan Tiket Aktif</h2>
+          <span class="redup kecil" id="ringkasanPersenSelesai"></span>
+        </div>
+        <div class="baris-status-grid" id="barisStatusGrid"></div>
+      </div>
+
       <div class="blok">
         <div class="blok-kepala"><h2 data-bagian="teks">Perlu perhatian</h2><button class="tautan" data-buka="tiket">Semua tiket<svg><use href="#i-kanan"/></svg></button></div>
         <div class="sorotan" id="sorotan"></div>
@@ -123,51 +315,123 @@
     <!-- ===== TIKET ===== -->
     <section class="hal" id="hal-tiket" hidden>
       <div class="kepala">
-        <div><h1 data-bagian="teks">Tiket</h1><p class="redup" id="tiketSub"></p></div>
+        <div>
+          <h1 data-bagian="teks">Tiket IT</h1>
+          <p class="redup" id="tiketSub"></p>
+        </div>
         <div class="segmen" role="tablist" aria-label="Tampilan">
           <button role="tab" class="seg" data-tampil="papan"><svg><use href="#i-papan"/></svg>Papan</button>
           <button role="tab" class="seg" data-tampil="daftar"><svg><use href="#i-daftar"/></svg>Daftar</button>
         </div>
       </div>
-      <div class="saring panel" data-bagian="panel">
+      <div class="saring panel saring-rapi" data-bagian="panel">
         <label class="cari"><svg><use href="#i-cari"/></svg><span class="sr">Cari tiket</span><input id="cari" type="search" placeholder="Cari nomor, judul, pelapor…"></label>
-        <label class="bidang-mini"><span class="sr">Prioritas</span><select id="fPrioritas"><option value="">Semua prioritas</option></select></label>
-        <label class="bidang-mini"><span class="sr">Teknisi</span><select id="fTeknisi"><option value="">Semua teknisi</option><option value="-">Belum ditugaskan</option></select></label>
+        <div class="kustom-dropdown dd-filter" id="ddFilterPrioritas">
+          <input type="hidden" id="fPrioritas" value="">
+          <button type="button" class="dd-pemicu" aria-haspopup="listbox" aria-expanded="false">
+            <span class="dd-teks">Semua prioritas</span>
+            <svg class="dd-panah" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="dd-menu" role="listbox"></div>
+        </div>
+        <div class="kustom-dropdown dd-filter" id="ddFilterTeknisi">
+          <input type="hidden" id="fTeknisi" value="">
+          <button type="button" class="dd-pemicu" aria-haspopup="listbox" aria-expanded="false">
+            <span class="dd-teks">Semua teknisi</span>
+            <svg class="dd-panah" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="dd-menu" role="listbox"></div>
+        </div>
         <label class="cek-mini"><input type="checkbox" id="fSaya"><span>Tiket saya</span></label>
       </div>
-      <div id="papan" class="papan"></div>
+      <div id="papan" class="papan papan-rapi"></div>
       <div id="daftar" class="daftar panel" data-bagian="panel" hidden></div>
     </section>
 
-    <!-- ===== BUAT ===== -->
-    <section class="hal" id="hal-buat" hidden>
-      <div class="kepala"><div><h1 data-bagian="teks">Buat tiket</h1><p class="redup">Jelaskan masalahnya, tim IT akan menindaklanjuti sesuai prioritas.</p></div></div>
-      <form id="formTiket" class="form-tiket" novalidate>
-        <div class="panel form-kolom" data-bagian="panel">
-          <h2>Pelapor</h2>
-          <div class="baris-2">
-            <label class="bidang"><span>Nama pelapor *</span><input name="pelapor" required autocomplete="name" placeholder="mis. Rina Wulandari"><em class="galat"></em></label>
-            <label class="bidang"><span>No. WhatsApp</span><input name="hp" inputmode="tel" autocomplete="tel" placeholder="0812xxxx"><em class="galat"></em></label>
+    <!-- ===== BUAT TIKET (SEHALAMAN TANPA SCROLL) ===== -->
+    <section class="hal hal-buat-sehalaman" id="hal-buat" hidden>
+      <div class="kepala kepala-ringkas">
+        <div>
+          <h1 data-bagian="teks">Buat Tiket Baru</h1>
+          <p class="redup">Isi data kendala, sistem akan menugaskan teknisi sesuai prioritas.</p>
+        </div>
+      </div>
+      <form id="formTiket" class="form-tiket-sehalaman" novalidate>
+        <!-- Kolom Kiri: Data Kendala -->
+        <div class="panel form-kolom-ringkas" data-bagian="panel">
+          <div class="baris-2-kompak">
+            <label class="bidang-kompak"><span>Nama pelapor *</span><input name="pelapor" required autocomplete="name" placeholder="mis. Rina Wulandari"><em class="galat"></em></label>
+            <label class="bidang-kompak"><span>No. WhatsApp *</span><input name="hp" inputmode="tel" autocomplete="tel" placeholder="0812xxxx"><em class="galat"></em></label>
           </div>
-          <label class="bidang"><span>Divisi *</span><select name="divisi" required></select><em class="galat"></em></label>
-          <h2 class="jarak-atas">Masalah</h2>
-          <label class="bidang"><span>Judul singkat *</span><input name="judul" required maxlength="90" placeholder="mis. Printer lantai 2 tidak bisa mencetak"><em class="galat"></em></label>
-          <label class="bidang"><span>Kategori *</span><select name="kategori" required></select><em class="galat"></em></label>
-          <label class="bidang"><span>Deskripsi *</span><textarea name="deskripsi" rows="5" required placeholder="Apa yang terjadi, sejak kapan, sudah dicoba apa saja?"></textarea><em class="galat"></em></label>
-          <div class="bidang">
-            <span>Lampiran gambar</span>
-            <label class="unggah" id="zonaUnggah"><input type="file" id="fileLampiran" accept="image/*" multiple><svg><use href="#i-gambar"/></svg><b>Pilih atau seret tangkapan layar</b><small>Maks. 4 gambar, diperkecil otomatis, disimpan di perangkat</small></label>
+          <div class="baris-2-kompak">
+            <div class="bidang-kompak">
+              <span>Divisi *</span>
+              <div class="kustom-dropdown dd-kompak" id="ddBuatDivisi">
+                <input type="hidden" name="divisi" id="buatDivisi" value="" required>
+                <button type="button" class="dd-pemicu" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="dd-teks">Pilih Divisi...</span>
+                  <svg class="dd-panah" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="dd-menu" role="listbox"></div>
+              </div>
+              <em class="galat"></em>
+            </div>
+            <div class="bidang-kompak">
+              <span>Kategori masalah *</span>
+              <div class="kustom-dropdown dd-kompak" id="ddBuatKategori">
+                <input type="hidden" name="kategori" id="buatKategori" value="" required>
+                <button type="button" class="dd-pemicu" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="dd-teks">Pilih Kategori...</span>
+                  <svg class="dd-panah" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="dd-menu" role="listbox"></div>
+              </div>
+              <em class="galat"></em>
+            </div>
+          </div>
+          <label class="bidang-kompak"><span>Judul singkat *</span><input name="judul" required maxlength="90" placeholder="mis. Printer lantai 2 tidak bisa mencetak"><em class="galat"></em></label>
+          <label class="bidang-kompak bidang-deskripsi-kompak"><span>Deskripsi rinci kendala *</span><textarea name="deskripsi" rows="3" required placeholder="Apa yang terjadi, sejak kapan, sudah dicoba penanganan apa saja?"></textarea><em class="galat"></em></label>
+          
+          <div class="lampiran-kompak-wadah">
+            <label class="unggah-kompak" id="zonaUnggah">
+              <input type="file" id="fileLampiran" accept="image/*" multiple>
+              <svg><use href="#i-gambar"/></svg>
+              <span>Lampiran foto/screenshot (opsional)</span>
+            </label>
             <div class="lampiran-pratinjau" id="pratinjauLampiran"></div>
           </div>
         </div>
-        <div class="panel form-kolom" data-bagian="panel">
-          <h2>Prioritas</h2>
-          <div class="prioritas-pilih" id="pilihPrioritas" role="radiogroup" aria-label="Prioritas"></div>
-          <h2 class="jarak-atas">Level penanganan</h2>
-          <div class="level-pilih" id="pilihLevel" role="radiogroup" aria-label="Level"></div>
-          <label class="bidang" data-peran="admin teknisi"><span>Tugaskan ke</span><select name="teknisi"><option value="">Otomatis (teknisi level ini paling sedikit tiket)</option></select></label>
-          <div class="sla-info" id="slaInfo" data-bagian="aksen"></div>
-          <button class="tombol utama besar lebar" data-bagian="utama" type="submit"><svg><use href="#i-kirim"/></svg>Kirim tiket</button>
+
+        <!-- Kolom Kanan: Prioritas & Penugasan -->
+        <div class="panel form-kolom-ringkas form-kanan-kompak" data-bagian="panel">
+          <div class="grup-pilihan-kompak">
+            <span class="label-kompak">Tingkat Prioritas</span>
+            <div class="prioritas-pilih-kompak" id="pilihPrioritas" role="radiogroup" aria-label="Prioritas"></div>
+          </div>
+          
+          <div class="grup-pilihan-kompak">
+            <span class="label-kompak">Level Penanganan</span>
+            <div class="level-pilih-kompak" id="pilihLevel" role="radiogroup" aria-label="Level"></div>
+          </div>
+          
+          <div class="bidang-kompak" data-peran="admin teknisi">
+            <span>Tugaskan ke</span>
+            <div class="kustom-dropdown dd-kompak" id="ddBuatTeknisi">
+              <input type="hidden" name="teknisi" id="buatTeknisi" value="">
+              <button type="button" class="dd-pemicu" aria-haspopup="listbox" aria-expanded="false">
+                <span class="dd-teks">Otomatis (teknisi paling sedikit beban)</span>
+                <svg class="dd-panah" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="dd-menu" role="listbox"></div>
+            </div>
+          </div>
+          
+          <div class="sla-info-kompak" id="slaInfo" data-bagian="aksen"></div>
+          
+          <button class="tombol utama tombol-kirim-kompak" data-bagian="utama" type="submit">
+            <svg><use href="#i-kirim"/></svg>
+            <span>Kirim Tiket Sekarang</span>
+          </button>
         </div>
       </form>
     </section>
@@ -175,67 +439,92 @@
     <!-- ===== LAPORAN ===== -->
     <section class="hal" id="hal-laporan" hidden>
       <div class="kepala">
-        <div><h1 data-bagian="teks">Laporan</h1><p class="redup" id="laporanSub"></p></div>
-        <div class="segmen" role="tablist" aria-label="Periode">
-          <button role="tab" class="seg" data-periode="7">7 hari</button>
-          <button role="tab" class="seg" data-periode="30">30 hari</button>
-          <button role="tab" class="seg" data-periode="0">Semua</button>
+        <div>
+          <h1 data-bagian="teks">Laporan Kinerja IT</h1>
+          <p class="redup" id="laporanSub"></p>
+        </div>
+        <div class="kepala-kanan-laporan">
+          <div class="segmen" role="tablist" aria-label="Periode">
+            <button role="tab" class="seg" data-periode="7">7 hari</button>
+            <button role="tab" class="seg" data-periode="30">30 hari</button>
+            <button role="tab" class="seg" data-periode="0">Semua</button>
+          </div>
+          <!-- Tombol Ekspor Simple di Header -->
+          <div class="grup-ekspor-header">
+            <button class="tombol garis kecil" id="eksporCsv" title="Unduh data dalam format CSV"><svg><use href="#i-unduh"/></svg>Ekspor CSV</button>
+            <button class="tombol garis kecil" id="backupJson" data-peran="admin" title="Cadangkan file JSON"><svg><use href="#i-unduh"/></svg>Backup</button>
+            <label class="tombol garis kecil" data-peran="admin" title="Pulihkan dari file JSON"><input type="file" id="pulihkan" accept="application/json" hidden><svg><use href="#i-unggah"/></svg>Pulihkan</label>
+          </div>
         </div>
       </div>
       <div class="statistik" id="statLaporan"></div>
-      <div class="dua-kolom">
-        <div class="panel" data-bagian="panel"><h2>Per kategori</h2><ul class="batang" id="perKategori"></ul></div>
-        <div class="panel" data-bagian="panel"><h2>Per prioritas &amp; kepatuhan SLA</h2><ul class="batang" id="perPrioritas"></ul></div>
-      </div>
+      
+      <!-- Metrik Tambahan Lebih Lengkap -->
       <div class="panel" data-bagian="panel">
-        <h2>Kinerja teknisi</h2>
-        <div class="tabel-bungkus"><table class="tabel" id="perTeknisi"></table></div>
+        <div class="blok-kepala"><h2>Alur Status &amp; Resolusi Tiket</h2></div>
+        <div class="status-alur-grid" id="statusAlurGrid"></div>
       </div>
-      <div class="panel aksi-data" data-bagian="panel">
-        <div><h2>Ekspor &amp; backup</h2><p class="redup kecil">CSV untuk Excel/Sheets. Backup JSON untuk memindah data ke perangkat lain.</p></div>
-        <div class="aksi-baris">
-          <button class="tombol garis" id="eksporCsv"><svg><use href="#i-unduh"/></svg>Ekspor CSV</button>
-          <button class="tombol garis" id="backupJson" data-peran="admin"><svg><use href="#i-unduh"/></svg>Backup JSON</button>
-          <label class="tombol garis" data-peran="admin"><input type="file" id="pulihkan" accept="application/json" hidden><svg><use href="#i-unggah"/></svg>Pulihkan</label>
-        </div>
+
+      <div class="dua-kolom">
+        <div class="panel" data-bagian="panel"><h2>Frekuensi per Kategori</h2><ul class="batang" id="perKategori"></ul></div>
+        <div class="panel" data-bagian="panel"><h2>Distribusi per Divisi Pelapor</h2><ul class="batang" id="perDivisi"></ul></div>
+      </div>
+
+      <div class="panel" data-bagian="panel"><h2>Distribusi Prioritas &amp; Kepatuhan SLA</h2><ul class="batang" id="perPrioritas"></ul></div>
+
+      <div class="panel" data-bagian="panel">
+        <h2>Kinerja &amp; Produktivitas Teknisi</h2>
+        <div class="tabel-bungkus"><table class="tabel" id="perTeknisi"></table></div>
       </div>
     </section>
 
-    <!-- ===== ATUR ===== -->
+    <!-- ===== PENGATURAN ===== -->
     <section class="hal" id="hal-atur" hidden>
-      <div class="kepala"><div><h1 data-bagian="teks">Atur</h1><p class="redup">Teknisi, SLA, notifikasi, PIN, dan data.</p></div></div>
+      <div class="kepala">
+        <div>
+          <h1 data-bagian="teks">Pengaturan Sistem</h1>
+          <p class="redup">Kelola tim teknisi, target SLA, notifikasi WhatsApp, keamanan PIN, dan data.</p>
+        </div>
+      </div>
       <div class="dua-kolom">
-        <div class="panel" data-bagian="panel">
-          <div class="blok-kepala"><h2>Teknisi</h2><button class="tombol garis kecil" id="tambahTeknisi"><svg><use href="#i-plus"/></svg>Tambah</button></div>
+        <div class="panel pengaturan-panel" data-bagian="panel">
+          <div class="blok-kepala">
+            <h2>Daftar Tim Teknisi</h2>
+            <button class="tombol garis kecil" id="tambahTeknisi"><svg><use href="#i-plus"/></svg>Tambah Teknisi</button>
+          </div>
           <ul class="daftar-teknisi" id="daftarTeknisi"></ul>
         </div>
-        <div class="panel" data-bagian="panel">
-          <h2>Target SLA per prioritas</h2>
-          <p class="redup kecil">Batas waktu tiket diselesaikan, dihitung dari tiket dibuat.</p>
+        <div class="panel pengaturan-panel" data-bagian="panel">
+          <h2>Standar Target Waktu SLA</h2>
+          <p class="redup kecil">Batas waktu maksimal tiket diselesaikan berdasarkan tingkat urgensi.</p>
           <div class="sla-atur" id="slaAtur"></div>
         </div>
       </div>
       <div class="dua-kolom">
-        <div class="panel" data-bagian="panel">
-          <h2>Notifikasi</h2>
-          <label class="bidang"><span>No. WhatsApp koordinator IT</span><input id="hpAdmin" inputmode="tel" placeholder="0812xxxx"></label>
-          <div class="baris-tombol"><span><b>Notifikasi browser</b><small class="redup" id="statusNotif">Muncul untuk tiket Kritis dan tiket lewat SLA.</small></span><button class="tombol garis kecil" id="izinNotif"><svg><use href="#i-lonceng"/></svg>Aktifkan</button></div>
-          <p class="kecil redup">Mau WA terkirim otomatis tanpa klik? Lihat panduan webhook gateway (Fonnte / WhatsApp Cloud API) di README.</p>
-        </div>
-        <div class="panel" data-bagian="panel">
-          <h2>PIN &amp; data</h2>
-          <div class="baris-2">
-            <label class="bidang"><span>PIN admin</span><input id="pinAdmin" inputmode="numeric" maxlength="6"></label>
-            <label class="bidang"><span>PIN teknisi</span><input id="pinTeknisi" inputmode="numeric" maxlength="6"></label>
+        <div class="panel pengaturan-panel" data-bagian="panel">
+          <h2>Notifikasi WhatsApp &amp; Browser</h2>
+          <label class="bidang"><span>No. WhatsApp Koordinator IT</span><input id="hpAdmin" inputmode="tel" placeholder="0812xxxx"></label>
+          <div class="baris-tombol">
+            <span><b>Notifikasi Desktop Browser</b><small class="redup" id="statusNotif">Pemberitahuan tiket Kritis dan lewat SLA.</small></span>
+            <button class="tombol garis kecil" id="izinNotif"><svg><use href="#i-lonceng"/></svg>Aktifkan</button>
           </div>
-          <div class="aksi-baris">
+          <p class="kecil redup">Format pesan siap salin dan dikirim ke teknisi atau pelapor.</p>
+        </div>
+        <div class="panel pengaturan-panel" data-bagian="panel">
+          <h2>Keamanan PIN &amp; Kelola Data</h2>
+          <div class="baris-2">
+            <label class="bidang"><span>PIN Admin</span><input id="pinAdmin" inputmode="numeric" maxlength="6"></label>
+            <label class="bidang"><span>PIN Teknisi</span><input id="pinTeknisi" inputmode="numeric" maxlength="6"></label>
+          </div>
+          <div class="aksi-baris-pengaturan">
             <button class="tombol utama kecil" data-bagian="utama" id="simpanPin">Simpan PIN</button>
-            <button class="tombol garis kecil" id="muatContoh">Muat data contoh</button>
-            <button class="tombol bahaya kecil" id="kosongkan"><svg><use href="#i-hapus"/></svg>Kosongkan tiket</button>
+            <button class="tombol garis kecil" id="muatContoh"><svg><use href="#i-reset"/></svg>Reset Data Awal</button>
+            <button class="tombol bahaya kecil" id="kosongkan"><svg><use href="#i-hapus"/></svg>Kosongkan Data</button>
           </div>
         </div>
       </div>
     </section>
+
   </main>
 
   <!-- Nav bawah (HP) -->
@@ -244,7 +533,7 @@
     <button class="nav" data-hal="tiket" data-peran="admin teknisi"><svg><use href="#i-tiket"/></svg><span>Tiket</span></button>
     <button class="nav nav-buat" data-hal="buat" aria-label="Buat tiket"><svg><use href="#i-plus"/></svg></button>
     <button class="nav" data-hal="laporan" data-peran="admin teknisi"><svg><use href="#i-laporan"/></svg><span>Laporan</span></button>
-    <button class="nav" data-hal="atur" data-peran="admin"><svg><use href="#i-atur"/></svg><span>Atur</span></button>
+    <button class="nav" data-hal="atur" data-peran="admin"><svg><use href="#i-atur"/></svg><span>Pengaturan</span></button>
   </nav>
 </div>
 
@@ -259,7 +548,92 @@
 <div class="lightbox" id="lightbox" hidden><div id="lightboxGambar"></div><button class="ikon-tombol" aria-label="Tutup gambar" id="tutupLightbox"><svg><use href="#i-x"/></svg></button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- Pop-up Prototipe Standar (Universal) -->
+<style>
+  #protoOverlay[hidden] { display: none !important; }
+  #protoOverlay, #protoOverlay * { box-sizing: border-box; }
+  #protoOverlay {
+    position: fixed; inset: 0; z-index: 9990;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(2, 6, 23, 0.62); backdrop-filter: blur(4px);
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  }
+  .proto-card {
+    width: 100%; max-width: 430px; border-radius: 24px; padding: 24px;
+    background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0;
+    box-shadow: 0 24px 48px -12px rgba(2, 6, 23, 0.28);
+    animation: protoNaik .22s ease;
+  }
+  html.dark .proto-card, html[data-mode="gelap"] .proto-card {
+    background: #0f172a; color: #f8fafc; border-color: #1e293b;
+  }
+  @keyframes protoNaik { from { opacity: 0; transform: translateY(8px); } }
+  .proto-judul { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+  .proto-teks { margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: #475569; }
+  html.dark .proto-teks, html[data-mode="gelap"] .proto-teks { color: #cbd5e1; }
+  .proto-wa-box {
+    margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 14px; border-radius: 16px; text-decoration: none;
+    background: #ecfdf5; border: 1px solid #a7f3d0; color: inherit; transition: border-color .15s, background-color .15s;
+  }
+  .proto-wa-box:hover { border-color: #10b981; background: #d1fae5; }
+  html.dark .proto-wa-box, html[data-mode="gelap"] .proto-wa-box {
+    background: rgba(6, 78, 59, 0.35); border-color: rgba(16, 185, 129, 0.35);
+  }
+  .proto-wa-label { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #047857; }
+  html.dark .proto-wa-label, html[data-mode="gelap"] .proto-wa-label { color: #6ee7b7; }
+  .proto-wa-no { display: block; margin-top: 2px; font-size: 16px; font-weight: 800; }
+  .proto-wa-pill {
+    flex: none; padding: 8px 14px; border-radius: 12px; background: #059669; color: #fff;
+    font-size: 12px; font-weight: 700; white-space: nowrap;
+  }
+  .proto-aksi { margin-top: 16px; }
+  .proto-btn-tutup {
+    display: inline-flex; width: 100%; align-items: center; justify-content: center;
+    border-radius: 14px; padding: 12px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    background: #f8fafc; color: #1e293b; border: 1px solid #e2e8f0; transition: background-color .15s;
+  }
+  .proto-btn-tutup:hover { background: #f1f5f9; }
+  html.dark .proto-btn-tutup, html[data-mode="gelap"] .proto-btn-tutup {
+    background: #1e293b; color: #f8fafc; border-color: #334155;
+  }
+  html.dark .proto-btn-tutup:hover, html[data-mode="gelap"] .proto-btn-tutup:hover { background: #334155; }
+  @media print { #protoOverlay { display: none !important; } }
+</style>
+<div id="protoOverlay" data-nama="Helpdesk Tiket IT" data-sekali="1" hidden role="dialog" aria-modal="true" aria-labelledby="protoJudul">
+  <div class="proto-card">
+    <h2 id="protoJudul" class="proto-judul">Aplikasi Masih Prototipe</h2>
+    <p class="proto-teks">Halaman ini merupakan versi prototipe &amp; demo untuk uji coba fitur. Tertarik mengembangkan versi penuh atau custom untuk kebutuhan Anda? Hubungi langsung via WhatsApp:</p>
+    <a id="protoWaBox" class="proto-wa-box" href="https://wa.me/6285143875550" target="_blank" rel="noopener">
+      <div><span class="proto-wa-label">WhatsApp Langsung</span><b class="proto-wa-no">0851-4387-5550</b></div>
+      <span class="proto-wa-pill">Chat WA &rarr;</span>
+    </a>
+    <div class="proto-aksi">
+      <button type="button" id="protoTutupBtn" class="proto-btn-tutup">Lanjut Uji Coba</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var ov = document.getElementById('protoOverlay');
+  if (!ov) return;
+  var sekali = ov.getAttribute('data-sekali') !== '0';
+  var kunci = 'proto-popup-ditutup:' + (location.pathname || '/');
+  var nama = ov.getAttribute('data-nama') || document.title || 'Aplikasi Web';
+  var url = 'https://wa.me/6285143875550?text=' + encodeURIComponent('Halo Kak, saya sudah mencoba prototipe "' + nama + '" dan tertarik untuk informasi / pengembangan lebih lanjut.');
+  var wa = document.getElementById('protoWaBox');
+  if (wa) wa.href = url;
+  var btn = document.getElementById('protoTutupBtn');
+  if (btn) btn.onclick = function () {
+    ov.hidden = true;
+    if (sekali) try { sessionStorage.setItem(kunci, '1'); } catch (e) {}
+  };
+  var sudah = false;
+  if (sekali) try { sudah = sessionStorage.getItem(kunci) === '1'; } catch (e) {}
+  if (!sudah) ov.hidden = false;
+})();
+</script>
+
 <script src="app.js"></script>
-  <p class="kredit-maliki" style="margin:24px auto 112px;padding:0 16px;text-align:center;font:12px/1.5 system-ui,sans-serif;opacity:.7">Template oleh <a href="https://malikisaputra.biz.id" target="_blank" rel="noopener" style="color:inherit">@malikisaputra</a></p>
 </body>
 </html>
